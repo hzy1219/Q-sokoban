@@ -1,0 +1,323 @@
+% !TeX program = xelatex
+% XeLaTeX twice. All figures and tables are embedded in this source.
+\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol,scheme=plain]{ctexart}
+\usepackage[left=25mm,right=25mm,top=24mm,bottom=23mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,graphicx,fancyhdr,caption,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={推箱子求解中的最短路径搜索与表格型 Q-learning},pdfsubject={Q / BOX 1.2 实验报告}}
+\definecolor{ink}{gray}{0.12}
+\definecolor{muted}{gray}{0.30}
+\definecolor{linegray}{gray}{0.65}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small 推箱子智能求解实验报告}
+\fancyhead[R]{\color{muted}\small Q\,/\,BOX \quad 1.2}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\ctexset{section={format=\raggedright\heiti\bfseries\fontsize{16}{22}\selectfont,beforeskip=0pt,afterskip=10pt,aftername=\quad},
+subsection={format=\raggedright\heiti\bfseries\fontsize{12.5}{18}\selectfont,beforeskip=12pt,afterskip=4pt,aftername=\quad}}
+\setlength{\parindent}{2em}\setlength{\parskip}{2.5pt}
+\renewcommand{\baselinestretch}{1.26}
+\renewcommand{\figurename}{图}\renewcommand{\tablename}{表}
+\captionsetup{hypcap=false,font=small,labelfont=bf,labelsep=quad,skip=5pt}
+\newcommand{\tb}[2]{\par\medskip\begingroup\centering\small\captionof{table}{#1}
+\renewcommand{\arraystretch}{1.04}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#2@{}}\toprule}
+\newcommand{\etb}{\bottomrule\end{tabular*}\par\endgroup\smallskip}
+\newcommand{\nt}[1]{\par{\footnotesize\color{muted}\noindent #1\par}}
+\newcommand{\fg}[2]{\par\medskip\begingroup\centering #2\par\captionof{figure}{#1}\endgroup\smallskip}
+\newcommand{\emphcn}[1]{{\heiti #1}}
+\newcommand{\refn}[1]{\textsuperscript{\normalfont[#1]}}
+\newcommand{\wall}[2]{\fill[black!62] (#1,#2) rectangle ++(1,1);}
+\newcommand{\crate}[2]{\draw[fill=black!18,line width=.6pt] (#1+.17,#2+.17) rectangle ++(.66,.66);
+\draw[thin] (#1+.17,#2+.17)--++(.66,.66) (#1+.17,#2+.83)--++(.66,-.66);}
+\newcommand{\goal}[2]{\draw[thick] (#1+.5,#2+.5) circle[radius=.28];}
+\newcommand{\person}[2]{\fill (#1+.5,#2+.5) circle[radius=.28];}
+\tikzset{arr/.style={-{Stealth[length=2mm]},line width=.65pt},box/.style={draw=black!75,fill=black!3,align=center,minimum height=11mm,inner sep=3pt},panel/.style={dash pattern=on 3pt off 2pt,draw=black!60}}
+\raggedbottom
+\begin{document}\color{ink}
+\begin{center}
+{\heiti\bfseries\fontsize{20.5}{29}\selectfont 推箱子求解中的最短路径搜索与表格型 Q-learning\par}
+\vspace{5pt}
+{\large 死格剪枝、奖励塑形与冻结策略的对照实验\par}
+\vspace{5pt}
+{\small\color{muted} 2026 年 12 月 13 日\par}
+\end{center}
+\noindent\rule{\linewidth}{.6pt}\par
+{\small\noindent\emphcn{摘\quad 要}\quad
+在含传送门与陷阱的推箱子环境中，以玩家有效移动总步数为代价，比较广度优先搜索（BFS）与表格型 Q-learning。每关最多展开 120 万个状态时，静态死格剪枝使 BFS 在 17 个原始单人关卡中的求解数由 6 增至 11。其余 6 关均有可回放的解。每组使用 20 个训练种子，训练 5,000 回合时，势函数塑形使第 4、6 关的冻结通关数均由 0 增至 20，但所得路径均长于最短路。第 3 关仅开启塑形时，19 张表在训练中曾通关，冻结后全部进入确定性循环。仅将训练预算增至 20,000 回合，20 张表均通关，18 张达到最短。结果表明，训练胜局、冻结通关与最短路命中应分别评价。\par
+\noindent\emphcn{关键词}\quad 推箱子\quad 广度优先搜索\quad Q-learning\quad 势函数塑形\quad 贪心策略\par}
+\noindent\rule{\linewidth}{.4pt}\par\medskip
+\section{实验目标与评价设计}
+一次推箱可能永久封闭通道。即使两条路线的推箱次数相同，玩家绕到箱后所需的步数也可能不同。实验分别考察给定预算内的求解能力、成功路径相对最短路的差距，以及关闭探索后策略能否重现训练中的成功行为。
+\fg{同一关卡上的两条求解路径与独立核验流程}{
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[box,minimum width=2.7cm] (s) at (1.4,0) {初始局面\\统一转移规则};
+\draw[panel] (3.4,.25) rectangle (11.6,2.1);
+\draw[panel] (3.4,-2.1) rectangle (11.6,-.25);
+\node[box,minimum width=3.1cm] (b) at (5.35,1.17) {完整状态 BFS\\按步数分层展开};
+\node[box,minimum width=3.1cm] (d) at (9.65,1.17) {恢复最短路径\\记录展开量};
+\node[box,minimum width=3.1cm] (q) at (5.35,-1.17) {从空表训练\\探索与价值更新};
+\node[box,minimum width=3.1cm] (e) at (9.65,-1.17) {冻结 Q 表\\贪心执行一次};
+\node[box,minimum width=2.75cm] (v) at (13.62,0) {逐步回放核验\\比较成功路径};
+\draw[arr] (s.east)--(3.08,0)|-(b.west);
+\draw[arr] (s.east)--(3.08,0)|-(q.west);
+\draw[arr] (b)--(d);\draw[arr] (q)--(e);
+\draw[arr] (d.east)--(11.92,1.17)|-([yshift=2mm]v.west);
+\draw[arr] (e.east)--(11.92,-1.17)|-([yshift=-2mm]v.west);
+\end{tikzpicture}}
+原始单人关卡编号为 01 至 17，补充关卡 101 至 105 分别考察绕行、双箱、陷阱、无解与直推。教学组由 101、102、103、105 和含传送门的原关 01 组成。双人对战不纳入单智能体实验。两条求解路径共享规则，训练器不读取 BFS 的解、最短步数或父节点。
+
+每次训练均从空表开始。冻结评估保持表值不变，关闭随机探索，从相同起点执行一次。通关数以训练表为单位。对成功且已知最短步数 $L^*$ 的轨迹，以 $(L-L^*)/L^*$ 衡量相对差距。失败轨迹单独记录终止原因，不参与路径均值计算。
+
+各组种子为 1 至 20，学习率 $\alpha=0.4$，折扣因子 $\gamma=0.99$。第 $i$ 回合的探索率为 $\max(0.05,0.8\times0.999^{i-1})$，每回合最多尝试 120 次。冻结评估用训练种子加 10\,000 处理平局，未登记状态的动作值按零处理。各条件复用相同种子编号，预算之间可能共享随机序列前缀。
+
+\newpage
+\renewcommand{\baselinestretch}{1.17}\normalsize
+\section{状态转移与学习方法}
+\subsection{完整状态保留玩家位置和全部箱位}
+静态地图保存墙、目标、陷阱和成对传送门。单人动态状态写作 $s=(p,b_1,\ldots,b_k)$，其中 $p$ 为玩家格号，同色箱位按升序排列。交换箱子编号不影响后继，改变玩家位置则可能改变推箱方向。用 7 个 16 位整数容纳玩家和至多 6 只箱子，未用位置补零。14 字节仅为状态键大小，搜索队列和哈希表另占内存。
+
+玩家可向上、下、左、右移动。推箱入门时先检查另一端是否可用。玩家入门时可沿原方向推动出口处的箱子。一次合法移动无论是否推箱或传送都计一步。玩家踩陷阱即死亡，箱子可以停在陷阱上。操作、搜索、训练与回放共用转移函数。
+\subsection{合法动作约束下的时序差分更新}
+稀疏 Q 表按需登记局面，每行保存四个动作值及后继缓存。设 $A(s)$ 为合法动作集，$\tilde r$ 为实际用于训练的奖励。Q-learning 的更新为\refn{1}
+\begin{equation}
+ Q(s,a)\leftarrow Q(s,a)+\alpha\bigl[y-Q(s,a)\bigr],\quad
+ y=\begin{cases}
+ \tilde r,&\text{真实终态},\\
+ \tilde r+\gamma\max_{a'\in A(s')}Q(s',a'),&\text{其他情形}.
+ \end{cases}
+\end{equation}
+普通移动的基础奖励为 $-1$，通关为 $99$，死亡或判定死锁为 $-101$。达到步限只截断采样，最后一次合法转移仍按非终态更新，除非此时已触发真实终态。探索从四个方向均匀抽样，受阻尝试消耗预算，Q-learning 跳过该动作的更新。贪心选择只比较合法动作。
+\subsection{单箱逆向距离构成势函数}
+忽略其他箱子并放宽玩家到达发力点的限制，保留传送与陷阱规则。枚举所有不致死的单箱推移边，从全部目标反向搜索，得到箱位 $b$ 到任一目标的最少推数 $d(b)$。不可达时以 20 代入势函数，真实终态的势统一置零。据此构造势函数，按势差修正奖励\refn{2}
+\begin{equation}
+ \Phi(s)=-2\sum_{i=1}^{k}d(b_i),\qquad
+ F_t=\gamma\Phi(s_{t+1})-\Phi(s_t),\qquad \tilde r_t=r_t+F_t .
+\end{equation}
+\fg{直推关 105 的第一次右推及奖励分解。实心圆为玩家，方框为箱子，空心圆为目标}{
+\begin{tikzpicture}[x=.58cm,y=.58cm,font=\small]
+\foreach \x/\p/\b/\val in {0/1/2/-4,8/2/3/-2}{
+\begin{scope}[shift={(\x,0)}]
+\draw[black!50] (0,0) rectangle (5,1);\foreach \g in {1,...,4}{\draw[black!50] (\g,0)--(\g,1);}\person{\p}{0}\crate{\b}{0}\goal{4}{0}
+\node at (2.5,-.65) {$\Phi=\val$};
+\end{scope}}
+\draw[arr] (5.4,.5)--node[above]{右推}(7.6,.5);
+\draw[panel] (14,-1.25) rectangle (25.2,1.8);
+\node at (19.6,1) {$F=0.99(-2)-(-4)=2.02$};
+\node at (19.6,-.48) {$\tilde r=-1+2.02=1.02$};
+\end{tikzpicture}}
+固定旧表与同一转移，启用塑形使本次更新后的 Q 值提高 $\alpha F=0.808$。这一差值只描述单次更新，后续动作选择可能随表值改变。
+
+整条轨迹的折扣塑形项之和为 $-\Phi(s_0)+\gamma^T\Phi(s_T)$。真实终态只留下起点常数，截断时尾项可能非零。有限次更新仍可能产生次优解。各箱可选同一最近目标，势函数也未描述多箱争用。
+
+\newpage
+\renewcommand{\baselinestretch}{1.15}\normalsize
+\section{静态死格剪枝与搜索预算}
+\subsection{分层搜索给出最短步数}
+每条有效转移的代价均为 1。BFS 按先进先出顺序展开，每个状态首次入队时记录父节点与动作。首次取出目标局面时，所有更浅的局面均已检查，沿父节点回溯即得最短步数。相同步数的多条解不再按推箱次数排序。若可用格数为 $N$，箱数为 $k$，仅位置组合就有 $\binom{N}{k}(N-k)$ 种，其中许多局面实际不可达。
+
+单箱逆图放宽了其他箱子和玩家站位的约束。任何真实成功路径中，每只箱子的推移序列都能投影到逆图对应的单箱问题。因此，一个箱位若无法到达任何目标，含有该箱位的局面即可安全剪去。反向推论不成立，多只箱子仍可能互锁。
+\subsection{剪枝收益随关卡规模变化}
+在每关 120 万次展开的统一上限下，普通 BFS 解出 6 关，剪枝后解出 11 关，新增 07、08、14、15、17。为比较完整求解成本，另将三关上限统一提高到 243 万，两种算法交替运行各 5 次。搜索计时包含预处理和路径恢复，止于回放验证之前。
+\tb{相同展开上限下的搜索代价与最短步数，耗时取 5 次运行的中位数}{lrrrrr}
+关卡 & 普通展开数 & 剪枝展开数 & 普通耗时/ms & 剪枝耗时/ms & 最短步数\\\midrule
+01 传送 & 3\,115 & 1\,470 & 0.5728 & 0.6702 & 24\\
+102 双箱 & 757 & 301 & 0.1794 & 0.0853 & 10\\
+17 六箱 & 2\,243\,020 & 34\,842 & 1\,877.9602 & 7.5110 & 73\\
+\etb
+原关 17 的展开量减少了 98.45\%，两种搜索都得到 73 步解。原关 01 的展开量虽减少 52.8\%，预处理耗时中位数已达 0.3856 ms，抵消了少展开状态所节约的时间。展开量与实际耗时需要分别报告。
+\subsection{超限关卡的可解性由独立路线确认}
+其余 6 关即使放宽到 300 万次展开仍有局面留在队列中。离线程序先枚举玩家可空走到达的发力点，再按推箱动作生成后继，以单箱到不同目标的匹配代价引导搜索。找到的路线均经独立回放，给出最短步数的上界。
+\tb{剪枝搜索达到 300 万次展开时的队列与离线可行路线}{crrrr}
+原关 & 累计入队 & 尚待展开 & 可行步数 & 推箱次数\\\midrule
+02 & 3\,052\,621 & 52\,621 & 81 & 34\\
+09 & 3\,290\,219 & 290\,219 & 76 & 26\\
+10 & 3\,253\,090 & 253\,090 & 76 & 26\\
+11 & 4\,031\,457 & 1\,031\,457 & 99 & 34\\
+12 & 3\,450\,980 & 450\,980 & 106 & 32\\
+13 & 3\,788\,761 & 788\,761 & 166 & 68\\
+\etb
+作为无解对照，关卡 104 的箱子初始位于非目标墙角。普通 BFS 展开全部 14 个可达状态后队列为空，独立搜索也未找到解。表 2 的六关仍有局面待查。
+
+\newpage
+\section{冻结策略的求解能力与路径质量}
+\subsection{训练成本与冻结执行耗时}
+\tb{基础 Q-learning 训练 5,000 回合后的结果与耗时中位数}{lrrrrr}
+关卡 & BFS 最短步数 & 冻结通关 & 达到最短 & 训练/ms & 执行/$\mu$s\\\midrule
+105 直推 & 2 & 20/20 & 20/20 & 2.94 & 0.40\\
+101 绕行 & 7 & 20/20 & 20/20 & 6.42 & 1.45\\
+102 双箱 & 10 & 20/20 & 15/20 & 13.19 & 3.60\\
+103 陷阱 & 7 & 20/20 & 20/20 & 5.49 & 1.40\\
+01 传送 & 24 & 20/20 & 20/20 & 38.17 & 7.05\\\midrule
+03 四箱 & 40 & 0/20 & 0/20 & 44.29 & 10.15\\
+06 四箱 & 39 & 0/20 & 0/20 & 51.98 & 10.20\\
+17 六箱 & 73 & 0/20 & 0/20 & 104.98 & 12.20\\
+\etb
+\nt{基础组关闭塑形与训练死格终止。训练耗时扣除建表前的准备、成功轨迹复核和交互等待。执行耗时包含失败轨迹，未计入加载、回放和进程启动时间。}
+原关 01 的训练耗时中位数约为普通 BFS 搜索的 67 倍。已有策略在微秒量级完成一次执行，但搜索所得路径也可缓存。对于只需从固定起点求解一次的任务，直接搜索在该关的成本更低。
+\subsection{双箱关的次优解来自首次推箱前的行走}
+关卡 102 中，玩家位于两箱之间，距左侧发力点一步，距右侧两步。图 3 比较两条实测路线。两者均需四次推箱，完成第一箱后均需五次空走到达另一发力点。首先选择右箱使总步数由 10 增至 11。
+\fg{双箱关 102 的初始位置与两条实测动作序列。箭头表示玩家的移动方向}{
+\begin{tikzpicture}[x=.67cm,y=.67cm,font=\small]
+\foreach \g in {1,...,5}{\draw[black!40] (\g,0)--(\g,4);}\foreach \g in {1,...,3}{\draw[black!40] (0,\g)--(6,\g);}\draw[thick] (0,0) rectangle (6,4);
+\goal{1}{3}\goal{4}{3}\crate{1}{1}\crate{4}{1}\person{2}{0}
+\draw[arr] (2.15,.5)--(1.47,.5);\draw[arr] (2.85,.5)--(4.52,.5);
+\node[anchor=west] at (7,3.5) {\emphcn{BFS}\quad 先推左箱，10 步};
+\node[anchor=west] at (7,2.45) {$\leftarrow\;\uparrow\uparrow\;\downarrow\downarrow\;\rightarrow\rightarrow\rightarrow\;\uparrow\uparrow$};
+\node[anchor=west] at (7,1.33) {\emphcn{Q-learning}\quad 种子 9，先推右箱，11 步};
+\node[anchor=west] at (7,.28) {$\rightarrow\rightarrow\;\uparrow\uparrow\;\leftarrow\leftarrow\;\downarrow\downarrow\;\leftarrow\;\uparrow\uparrow$};
+\end{tikzpicture}}
+20 张表中有 5 张得到 11 步解，单条路径比最短路长 10\%，全组平均相对差距为 2.5\%。仅开启塑形、仅开启死格终止或同时开启两者，均有 19 张表达到最短。仅比较通关率会掩盖这项差异。
+\subsection{SARSA 对照的解释范围}
+SARSA 用行为策略实际选出的下一动作估值替代最大值\refn{3}。基础设置下，原关 01 的 SARSA 有 7 张表通关且均为 24 步，双箱关 102 全部通关，其中 16 张达到最短。此实现允许 SARSA 更新受阻的探索动作，两种算法也未分别调参，因此差异不能完全归于更新目标。
+
+
+\newpage
+\section{训练预算、奖励塑形与死格终止}
+\subsection{训练初期的通关差异}
+在原关 01 和双箱关 102 上，交叉设置六档回合预算、两种奖励和两种死格处理方式，共训练 $2\times6\times2\times2\times20=960$ 张表。死格终止在检测到不可达箱位时提前结束回合并给予失败惩罚。即使关闭该选项，完全没有合法动作的状态仍判定为死锁。
+\tb{不同回合预算下的冻结通关表数，每格分母为 20}{llrrrrrr}
+关卡 & 训练条件 & 100 & 500 & 1\,000 & 2\,000 & 5\,000 & 10\,000\\\midrule
+01 & 基础 & 0 & 0 & 0 & 0 & 20 & 20\\
+& 仅塑形 & 0 & 20 & 20 & 20 & 20 & 20\\
+& 仅死格终止 & 0 & 0 & 0 & 8 & 20 & 20\\
+& 两者均开 & 0 & 20 & 20 & 20 & 20 & 20\\\midrule
+102 & 基础 & 1 & 20 & 20 & 20 & 20 & 20\\
+& 仅塑形 & 18 & 20 & 20 & 20 & 20 & 20\\
+& 仅死格终止 & 0 & 20 & 20 & 20 & 20 & 20\\
+& 两者均开 & 17 & 20 & 20 & 20 & 20 & 20\\
+\etb
+原关 01 仅塑形组在 500 回合时的训练通关率为 11.73\%，冻结后却全部以 24 步通关。训练统计包含早期探索，冻结执行只依据最终表值。训练 5,000 回合时，基础组与仅死格终止组全部通关，登记状态数中位数从 3\,746 降至 1\,803。登记状态包括枚举合法后继时创建的行，不能据此推算实际更新次数。
+\subsection{首次通关时间与最终策略表现}
+\fg{仅塑形组在 5,000 回合内的首次通关时间。横线表示范围，实心点为中位数}{
+\begin{tikzpicture}[x=.00211cm,y=.70cm,font=\small]
+\foreach \x/\lab in {0/0,1000/{1\,000},2000/{2\,000},3000/{3\,000},4000/{4\,000},5000/{5\,000}}{
+\draw[black!22] (\x,0)--(\x,4.35);\node[below] at (\x,0) {\lab};}
+\draw (0,0)--(5000,0);
+\foreach \y/\m/\a/\b/\c/\num in {4/01/172/243/361/20,3/04/616/768.5/1006/20,2/06/947/1605/2130/20,1/03/3647/4539/4933/19}{
+\node[anchor=east] at (-80,\y) {原关 \m};
+\draw[line width=.85pt] (\a,\y)--(\c,\y);
+\draw (\a,\y-.13)--(\a,\y+.13) (\c,\y-.13)--(\c,\y+.13);
+\fill (\b,\y) circle[radius=2.4pt];
+\node[anchor=west] at (5130,\y) {\num/20};}
+\node[anchor=west,font=\footnotesize] at (5130,0) {曾通关};
+\node[below] at (2500,-.62) {首次通关回合};
+\end{tikzpicture}}
+\nt{原关 03 有一个种子在预算内未通关，图中仅汇总其余 19 个首胜回合。各组均关闭死格终止。}
+原关 04、06 的最短路均为 39 步。基础组和仅死格终止组各自均为 0/20，仅塑形后均为 20/20。原关 04 有 18 条 40 步解、2 条 42 步解，原关 06 全部为 42 步解。与原关 03 相比，这两关首次通关更早，之后有更多回合可以继续更新沿途状态。
+\subsection{交互程序中的配对复验}
+原关 04 取种子 1，基础组在 5,000 回合内无胜局。开启塑形后，第 692 回合首次通关，累计 3\,349 次，交互记录显示末批 500 回合通关率为 95.6\%，冻结执行为 40 步。按 \texttt{J} 仅切换下次训练的设置，\texttt{T} 展示实际更新，\texttt{X} 后选 \texttt{3} 从空表复验两组结果。
+
+\newpage
+\section{第 3 关冻结策略的循环诊断}
+\subsection{训练中出现成功轨迹，冻结后反复访问相同局面}
+仅开启塑形并训练 5,000 回合时，20 张表中有 19 张在训练中至少成功一次，累计仅 46 胜，占 10 万个回合的 0.046\%。首次成功的中位回合为 4\,539。关闭探索后，所有策略均在第 120 步截断。仅凭末段重复，无法排除多个动作并列最大时恰好连续选中相同动作的可能。
+
+为检验这一解释，按原参数逐种子重新训练并保存 Q 表。先核对每条记录的非计时字段，再从初始局面独立重演。对每一步求所选动作与其余合法动作最大值的差。若完整状态再次出现且循环内各步均有唯一最大动作，确定性转移和冻结表值将使后续动作序列重复。
+\fg{冻结执行中的两种循环。编号为玩家格号，循环内箱位不变，箭头给出唯一贪心动作}{
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+cell/.style={draw,fill=black!4,minimum width=10mm,minimum height=7mm,inner sep=1pt}]
+\draw[panel] (0,0) rectangle (7.05,3.65);
+\draw[panel] (7.45,0) rectangle (14.5,3.65);
+\node at (3.525,3.15) {\emphcn{(a) 种子 2}\quad 第 18 步后进入循环};
+\node at (10.975,3.15) {\emphcn{(b) 种子 18}\quad 第 17 步后进入循环};
+\node[cell] (l) at (1.58,1.52) {85};\node[cell] (r) at (5.47,1.52) {86};
+\draw[arr] (r.north west) to[bend right=19] node[above]{向左} (l.north east);
+\draw[arr] (l.south east) to[bend right=19] node[below]{向右} (r.south west);
+\node[cell] (i) at (9.44,2.19) {92};\node[cell] (j) at (12.51,2.19) {93};
+\node[cell] (k) at (12.51,.69) {123};\node[cell] (u) at (9.44,.69) {122};
+\draw[arr] (i)--node[above]{右}(j);\draw[arr] (j)--node[right]{下}(k);
+\draw[arr] (k)--node[below]{左}(u);\draw[arr] (u)--node[left]{上}(i);
+\end{tikzpicture}}
+\tb{种子 2 的连续两次贪心选择，数值取自训练结束后的同一张表}{cccrrr}
+已走步数 & 玩家格号 & 动作 & 所选 Q 值 & 次高合法 Q 值 & 差值\\\midrule
+18 & 86 & 左 & $-3.54433$ & $-3.62878$ & 0.08445\\
+19 & 85 & 右 & $-3.25269$ & $-54.40000$ & 51.14731\\
+\etb
+种子 2 在训练中通关两次。冻结后第 20 步返回第 18 步的完整局面。全部 20 张表中，19 张进入两步循环，1 张进入四步循环。进入循环前已走 6 至 28 步，中位数为 13.5 步。检查起点至首个完整周期共 353 次决策，最小差值约为 $8.54\times10^{-5}$，高于并列容差 $10^{-12}$。因此，单独改变评估时的平局种子或提高执行步限均无法使这些表脱离循环。
+\subsection{固定奖励条件后增加训练回合}
+\tb{同种子从空表重训的预算对照，末列仅统计 20,000 回合时的最短路命中数}{clrrr}
+原关 & 训练条件 & 5\,000 回合通关 & 20\,000 回合通关 & 达到最短\\\midrule
+03 & 仅塑形 & 0/20 & 20/20 & 18/20\\
+03 & 塑形与死格终止 & 0/20 & 20/20 & 18/20\\
+06 & 塑形与死格终止 & 20/20 & 20/20 & 0/20\\
+17 & 塑形与死格终止 & 0/20 & 0/20 & 0/20\\
+\etb
+第 3 关仅塑形的补充实验中，种子 1 到第 5\,452 回合才首次通关。训练 20\,000 回合后，18 条路线长 40 步，另两条长 42 步。第 6 关仍全部为 42 步，第 17 关的 40 万个训练回合均未通关。增加预算的收益存在明显的关卡差异。
+
+\newpage
+\section{步数约束与实验结论}
+\subsection{第 13 关的可行步数下界}
+原关 01 最短为 24 步，步限降至 23 后基础组全部失败。第 13 关则可由地形证明 120 步不足以通关。图 6 从零开始编号，列号向右递增，行号向下递增。
+\fg{第 13 关的初始局面。虚线框标出两处必须向上空走的下方小室}{
+\begin{tikzpicture}[x=.395cm,y=-.395cm,font=\footnotesize]
+\foreach \g in {1,...,24}{\draw[black!20,very thin] (\g,0)--(\g,13);}\foreach \g in {1,...,12}{\draw[black!20,very thin] (0,\g)--(25,\g);}
+\foreach \x/\y in {0/0,1/0,2/0,3/0,4/0,5/0,6/0,7/0,8/0,9/0,10/0,11/0,12/0,13/0,14/0,15/0,16/0,17/0,18/0,19/0,20/0,21/0,22/0,23/0,24/0,0/1,4/1,8/1,12/1,16/1,20/1,24/1,0/2,8/2,16/2,24/2,0/3,4/3,8/3,12/3,16/3,20/3,24/3,0/4,1/4,2/4,3/4,4/4,8/4,9/4,10/4,11/4,12/4,16/4,17/4,18/4,19/4,20/4,24/4,0/5,8/5,16/5,17/5,18/5,19/5,24/5,0/6,16/6,24/6,0/7,8/7,16/7,24/7,0/8,1/8,3/8,4/8,8/8,9/8,10/8,11/8,12/8,16/8,17/8,18/8,19/8,20/8,24/8,0/9,4/9,12/9,20/9,24/9,0/10,4/10,8/10,12/10,16/10,20/10,24/10,0/11,4/11,8/11,12/11,16/11,20/11,24/11,0/12,1/12,2/12,3/12,4/12,5/12,6/12,7/12,8/12,9/12,10/12,11/12,12/12,13/12,14/12,15/12,16/12,17/12,18/12,19/12,20/12,21/12,22/12,23/12,24/12}{\wall{\x}{\y}}
+\foreach \x in {2,6,10,14,18,22}{\crate{\x}{10}\goal{\x}{2}\node at (\x+.5,-.65){\x};}
+\foreach \y in {2,6,8,9,10,11}{\node[anchor=east] at (-.1,\y+.5){\y};}
+\person{13}{6}
+\foreach \x in {2,20}{\node at (\x+.5,6.5){\sffamily\bfseries P};}
+\foreach \x in {9,17}{\draw[line width=.8pt,dash pattern=on 2.5pt off 1.4pt] (\x+.055,9.07) rectangle ++(2.89,2.86);}
+\person{27}{1}\goal{27}{3}\crate{27}{5}
+\node at (27.5,7.5){\sffamily\bfseries P};\wall{27}{9}
+\foreach \y/\name in {1/玩家,3/目标,5/箱子,7/传送门,9/墙体}{\node[anchor=west] at (28.5,\y+.5){\name};}
+\end{tikzpicture}}
+\emphcn{推箱至少 68 步。} 由单箱逆图求出箱子 $i$ 到目标 $j$ 的最少推数 $d_{ij}$，保留传送边。枚举一一分配得到 $\min_{\pi}\sum_i d_{i,\pi(i)}=68$。成功解必对应其中一种分配，去除其他箱子和站位限制不会增加代价。此处要求目标互异，式（2）允许重复。
+
+\emphcn{向上空走至少 2 步。} 第 10、18 列的箱子推到第 9 行后，上方三格均为墙，无法继续上推。玩家留在第 10 行，离开这两个独立小室各需向上空走至少一步。
+
+\emphcn{向下空走至少 45 步。} 两门都在第 6 行，传送不改变纵向位移的核算。六箱共净上移 $6\times8=48$ 行，推箱使玩家产生同样的净上移。玩家从第 6 行出发，最终最多净上移 5 行。设上、下空走数为 $U,D$，则 $48+U-D\leq5$，故 $D\geq43+U\geq45$。
+
+\emphcn{横向空走至少 6 步。} 每只箱子都要从第 10 行向上推出，发力点在第 11 行，上有箱子，下有墙。成功路线不可能将箱子推入底行后再向上推出，玩家只能横向空走到达该点。六室各需一步。四类动作互斥，结合表 2 得
+\begin{equation}
+121=68+2+45+6\ \leq\ L^*_{13}\ \leq\ 166 .
+\end{equation}
+将步限增至 240 后，四种配置各训练 20 张表，每张 5,000 回合，仍无训练胜局，冻结后也全部截断。放宽步限已允许执行已知路线，剩余失败不能仅由步限解释。
+\subsection{结论与适用范围}
+完整状态 BFS 找到解时可确定最少移动步数。单箱距离既能排除必败局面，也能为学习提供更早的奖励信号，但无法表达箱子之间的全部约束。结合完整状态与动作值差，可识别冻结策略中的确定性循环。实验仅覆盖指定地图与种子，每张表只评估一次，未检验跨地图迁移或任意起点的表现。
+
+\newpage
+\renewcommand{\baselinestretch}{1.10}\normalsize
+\section*{附录\quad 逐关结果与复现依据}
+\pdfbookmark[1]{附录　逐关结果与复现依据}{appendix}
+\noindent 每格的数对依次表示训练中曾通关的表数与冻结后通关的表数，每组 20 张表。每张表训练 5,000 回合，每回合最多尝试 120 次。BFS 列为开启剪枝、上限 120 万次展开时的最短步数或终止状态。
+\tb{原始单人关卡与无解对照在四种训练条件下的表现}{cccccc}
+关卡 & BFS & 基础 & 仅塑形 & 仅死格终止 & 两者均开\\\midrule
+01 & 24 & (20, 20) & (20, 20) & (20, 20) & (20, 20)\\
+02 & 超限 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\
+03 & 40 & (0, 0) & (19, 0) & (0, 0) & (17, 0)\\
+04 & 39 & (0, 0) & (20, 20) & (0, 0) & (20, 20)\\
+05 & 49 & (0, 0) & (0, 0) & (0, 0) & (1, 0)\\
+06 & 39 & (1, 0) & (20, 20) & (0, 0) & (20, 20)\\
+07 & 50 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\
+08 & 72 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\
+09 & 超限 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\
+10 & 超限 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\
+11 & 超限 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\
+12 & 超限 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\
+13 & 超限 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\
+14 & 45 & (0, 0) & (3, 0) & (0, 0) & (6, 0)\\
+15 & 47 & (0, 0) & (9, 0) & (0, 0) & (12, 0)\\
+16 & 60 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\
+17 & 73 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\\midrule
+104 & 无解 & (0, 0) & (0, 0) & (0, 0) & (0, 0)\\
+\etb
+\subsection*{运行环境与数据核验}
+{\small
+Windows NT 10.0.26300，Intel 64 Family 6 Model 198，MinGW-w64 GCC 8.1.0，C++11，CMake 4.4.4，Ninja Release。程序通过 9 项 CTest。独立 Python 搜索复核了 01、101 至 105 的最短步数或无解结论，另按坐标集合重演成功与失败轨迹。计时受本机负载影响。
+
+主实验记录位于 \texttt{results/report-v12}，包括 80 次 BFS、1\,120 次基础与扩展训练、1\,380 次诊断训练。\texttt{report-v12-long} 另含第 13 关的 80 次步限补测。上述记录与历史批次的非计时字段一致。\texttt{report-v12-03} 增补第 3 关仅塑形的 20 次长训练。合计 2\,600 次训练、12\,376\,000 个回合。循环核验重训的 20 张表未重复计入。
+
+各批次的 \texttt{commands.txt}、\texttt{environment.txt} 和 \texttt{SHA256.txt} 分别记录命令、构建环境及校验值。批量运行使用 \texttt{scripts/experiment.ps1}，核验使用 \texttt{analyze.py} 与 \texttt{diagnose.py}。循环诊断由 \texttt{scripts/audit\_cycles.py} 读取可执行文件和主实验目录，输出 \texttt{cycles.csv}。\par}
+\subsection*{参考文献}
+\begingroup\small\raggedright
+\newcommand{\bib}[2]{\par\noindent\hangindent=2em\hangafter=1\makebox[2em][l]{[#1]}#2\par}
+\bib{1}{Watkins C J C H, Dayan P. \href{https://doi.org/10.1007/BF00992698}{Q-learning}. \textit{Machine Learning}, 1992, 8: 279--292.}
+\bib{2}{Ng A Y, Harada D, Russell S. \href{https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf}{Policy invariance under reward transformations: Theory and application to reward shaping}. \textit{Proceedings of the Sixteenth International Conference on Machine Learning}, 1999, 278--287.}
+\bib{3}{Sutton R S, Barto A G. \href{https://mitpress.mit.edu/9780262039246/reinforcement-learning/}{\textit{Reinforcement Learning: An Introduction}}. 2nd ed. MIT Press, 2018, Chap. 6.}
+\endgroup
+\end{document}

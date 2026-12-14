@@ -1,0 +1,22 @@
+推箱子智能求解实验报告　数据与核验说明
+2026 年 12 月 13 日　Q / BOX 1.2
+
+本项目保留统计所用数据、关卡定义、可行路线和核验脚本。完整重训需使用 Q / BOX 1.2 项目的 Release 可执行文件。各目录的 commands.txt 给出具体命令，environment.txt 记载编译环境与哈希。批次目录中的 SHA256.txt 校验原始记录，包根目录的清单另含衍生表与脚本。
+
+数据对应关系
+表 1、2 使用 report-v12 的 bfs.csv、extended_bfs.csv 和 tests/routes.txt。
+表 3、4 与图 3 使用 learning.csv 和 summary.csv。
+图 4 使用 learning.csv 与 diagnostic.csv 中仅塑形组的 first 列。负值代表预算内无首胜。第 4 关末批通关率取自 当时构建的控制台日志，摘录见 results/report-v12/console-04.txt。
+图 5、表 5 使用 cycles.csv。t 为决策前已执行的步数，start 为周期开始步数，period 为最短重复周期，gap 为所选合法动作与次高合法动作的 Q 值差。动作 w、s、a、d 分别表示上、下、左、右。
+表 6 的第 3 关仅塑形长训练取自 report-v12-03，其余取自主实验。第 13 关 240 步补测见 report-v12-long。表 7 取自主实验 diagnosis.csv，格内两项为 ever_won 与 won。
+每种条件有 20 张表。同一编号的种子跨条件配对。汇总表、重复核验和历史批次均不另计为新样本。
+
+复核与重训
+在解压目录执行 python -B scripts/witness.py 可独立搜索六条可行路线。
+在完整项目根目录可用以下 PowerShell 命令复现。使用新的批次名以保留已有数据。diagnose.py 还会读取完整项目中已有的 results/study-02 进行历史比较。运行 audit_cycles.py 前，新批次目录内应尚无 cycles.csv。
+.\scripts\experiment.ps1 -Exe .\build\sokoban.exe -Run reproduce-main
+.\scripts\experiment.ps1 -Exe .\build\sokoban.exe -Run reproduce-long -LongStepsOnly
+python -B scripts/analyze.py results/reproduce-main
+python -B scripts/diagnose.py results/reproduce-main results/reproduce-long
+python -B scripts/audit_cycles.py build/sokoban.exe results/reproduce-main
+.\build\sokoban.exe --train 3 train_episodes=20000 shape=1 prune=0 seeds=20

@@ -1,0 +1,205 @@
+sokoban.exe --bfs 1 1200000 0
+sokoban.exe --bfs 1 1200000 1
+sokoban.exe --bfs 2 1200000 0
+sokoban.exe --bfs 2 1200000 1
+sokoban.exe --bfs 3 1200000 0
+sokoban.exe --bfs 3 1200000 1
+sokoban.exe --bfs 4 1200000 0
+sokoban.exe --bfs 4 1200000 1
+sokoban.exe --bfs 5 1200000 0
+sokoban.exe --bfs 5 1200000 1
+sokoban.exe --bfs 6 1200000 0
+sokoban.exe --bfs 6 1200000 1
+sokoban.exe --bfs 7 1200000 0
+sokoban.exe --bfs 7 1200000 1
+sokoban.exe --bfs 8 1200000 0
+sokoban.exe --bfs 8 1200000 1
+sokoban.exe --bfs 9 1200000 0
+sokoban.exe --bfs 9 1200000 1
+sokoban.exe --bfs 10 1200000 0
+sokoban.exe --bfs 10 1200000 1
+sokoban.exe --bfs 11 1200000 0
+sokoban.exe --bfs 11 1200000 1
+sokoban.exe --bfs 12 1200000 0
+sokoban.exe --bfs 12 1200000 1
+sokoban.exe --bfs 13 1200000 0
+sokoban.exe --bfs 13 1200000 1
+sokoban.exe --bfs 14 1200000 0
+sokoban.exe --bfs 14 1200000 1
+sokoban.exe --bfs 15 1200000 0
+sokoban.exe --bfs 15 1200000 1
+sokoban.exe --bfs 16 1200000 0
+sokoban.exe --bfs 16 1200000 1
+sokoban.exe --bfs 17 1200000 0
+sokoban.exe --bfs 17 1200000 1
+sokoban.exe --bfs 101 1200000 0
+sokoban.exe --bfs 101 1200000 1
+sokoban.exe --bfs 102 1200000 0
+sokoban.exe --bfs 102 1200000 1
+sokoban.exe --bfs 103 1200000 0
+sokoban.exe --bfs 103 1200000 1
+sokoban.exe --bfs 104 1200000 0
+sokoban.exe --bfs 104 1200000 1
+sokoban.exe --bfs 105 1200000 0
+sokoban.exe --bfs 105 1200000 1
+sokoban.exe --bfs 1 2430000 1
+sokoban.exe --bfs 1 2430000 0
+sokoban.exe --bfs 102 2430000 1
+sokoban.exe --bfs 102 2430000 0
+sokoban.exe --bfs 17 2430000 1
+sokoban.exe --bfs 17 2430000 0
+sokoban.exe --bfs 1 2430000 0
+sokoban.exe --bfs 1 2430000 1
+sokoban.exe --bfs 102 2430000 0
+sokoban.exe --bfs 102 2430000 1
+sokoban.exe --bfs 17 2430000 0
+sokoban.exe --bfs 17 2430000 1
+sokoban.exe --bfs 1 2430000 1
+sokoban.exe --bfs 1 2430000 0
+sokoban.exe --bfs 102 2430000 1
+sokoban.exe --bfs 102 2430000 0
+sokoban.exe --bfs 17 2430000 1
+sokoban.exe --bfs 17 2430000 0
+sokoban.exe --bfs 1 2430000 0
+sokoban.exe --bfs 1 2430000 1
+sokoban.exe --bfs 102 2430000 0
+sokoban.exe --bfs 102 2430000 1
+sokoban.exe --bfs 17 2430000 0
+sokoban.exe --bfs 17 2430000 1
+sokoban.exe --bfs 1 2430000 1
+sokoban.exe --bfs 1 2430000 0
+sokoban.exe --bfs 102 2430000 1
+sokoban.exe --bfs 102 2430000 0
+sokoban.exe --bfs 17 2430000 1
+sokoban.exe --bfs 17 2430000 0
+sokoban.exe --train 1 train_episodes=100 prune=0 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=100 prune=0 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=100 prune=1 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=100 prune=1 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=500 prune=0 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=500 prune=0 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=500 prune=1 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=500 prune=1 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=1000 prune=0 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=1000 prune=0 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=1000 prune=1 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=1000 prune=1 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=2000 prune=0 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=2000 prune=0 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=2000 prune=1 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=2000 prune=1 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=5000 prune=0 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=5000 prune=0 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=5000 prune=1 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=5000 prune=1 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=10000 prune=0 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=10000 prune=0 shape=1 seeds=20
+sokoban.exe --train 1 train_episodes=10000 prune=1 shape=0 seeds=20
+sokoban.exe --train 1 train_episodes=10000 prune=1 shape=1 seeds=20
+sokoban.exe --train 1 algo=sarsa seeds=20
+sokoban.exe --train 102 train_episodes=100 prune=0 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=100 prune=0 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=100 prune=1 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=100 prune=1 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=500 prune=0 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=500 prune=0 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=500 prune=1 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=500 prune=1 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=1000 prune=0 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=1000 prune=0 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=1000 prune=1 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=1000 prune=1 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=2000 prune=0 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=2000 prune=0 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=2000 prune=1 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=2000 prune=1 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=5000 prune=0 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=5000 prune=0 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=5000 prune=1 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=5000 prune=1 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=10000 prune=0 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=10000 prune=0 shape=1 seeds=20
+sokoban.exe --train 102 train_episodes=10000 prune=1 shape=0 seeds=20
+sokoban.exe --train 102 train_episodes=10000 prune=1 shape=1 seeds=20
+sokoban.exe --train 102 algo=sarsa seeds=20
+sokoban.exe --train 105 seeds=20
+sokoban.exe --train 101 seeds=20
+sokoban.exe --train 103 seeds=20
+sokoban.exe --train 3 seeds=20
+sokoban.exe --train 6 seeds=20
+sokoban.exe --train 17 seeds=20
+sokoban.exe --bfs 2 3000000 1
+sokoban.exe --bfs 9 3000000 1
+sokoban.exe --bfs 10 3000000 1
+sokoban.exe --bfs 11 3000000 1
+sokoban.exe --bfs 12 3000000 1
+sokoban.exe --bfs 13 3000000 1
+sokoban.exe --train 2 prune=0 shape=0 seeds=20
+sokoban.exe --train 2 prune=0 shape=1 seeds=20
+sokoban.exe --train 2 prune=1 shape=0 seeds=20
+sokoban.exe --train 2 prune=1 shape=1 seeds=20
+sokoban.exe --train 3 prune=0 shape=1 seeds=20
+sokoban.exe --train 3 prune=1 shape=0 seeds=20
+sokoban.exe --train 3 prune=1 shape=1 seeds=20
+sokoban.exe --train 4 prune=0 shape=0 seeds=20
+sokoban.exe --train 4 prune=0 shape=1 seeds=20
+sokoban.exe --train 4 prune=1 shape=0 seeds=20
+sokoban.exe --train 4 prune=1 shape=1 seeds=20
+sokoban.exe --train 5 prune=0 shape=0 seeds=20
+sokoban.exe --train 5 prune=0 shape=1 seeds=20
+sokoban.exe --train 5 prune=1 shape=0 seeds=20
+sokoban.exe --train 5 prune=1 shape=1 seeds=20
+sokoban.exe --train 6 prune=0 shape=1 seeds=20
+sokoban.exe --train 6 prune=1 shape=0 seeds=20
+sokoban.exe --train 6 prune=1 shape=1 seeds=20
+sokoban.exe --train 7 prune=0 shape=0 seeds=20
+sokoban.exe --train 7 prune=0 shape=1 seeds=20
+sokoban.exe --train 7 prune=1 shape=0 seeds=20
+sokoban.exe --train 7 prune=1 shape=1 seeds=20
+sokoban.exe --train 8 prune=0 shape=0 seeds=20
+sokoban.exe --train 8 prune=0 shape=1 seeds=20
+sokoban.exe --train 8 prune=1 shape=0 seeds=20
+sokoban.exe --train 8 prune=1 shape=1 seeds=20
+sokoban.exe --train 9 prune=0 shape=0 seeds=20
+sokoban.exe --train 9 prune=0 shape=1 seeds=20
+sokoban.exe --train 9 prune=1 shape=0 seeds=20
+sokoban.exe --train 9 prune=1 shape=1 seeds=20
+sokoban.exe --train 10 prune=0 shape=0 seeds=20
+sokoban.exe --train 10 prune=0 shape=1 seeds=20
+sokoban.exe --train 10 prune=1 shape=0 seeds=20
+sokoban.exe --train 10 prune=1 shape=1 seeds=20
+sokoban.exe --train 11 prune=0 shape=0 seeds=20
+sokoban.exe --train 11 prune=0 shape=1 seeds=20
+sokoban.exe --train 11 prune=1 shape=0 seeds=20
+sokoban.exe --train 11 prune=1 shape=1 seeds=20
+sokoban.exe --train 12 prune=0 shape=0 seeds=20
+sokoban.exe --train 12 prune=0 shape=1 seeds=20
+sokoban.exe --train 12 prune=1 shape=0 seeds=20
+sokoban.exe --train 12 prune=1 shape=1 seeds=20
+sokoban.exe --train 13 prune=0 shape=0 seeds=20
+sokoban.exe --train 13 prune=0 shape=1 seeds=20
+sokoban.exe --train 13 prune=1 shape=0 seeds=20
+sokoban.exe --train 13 prune=1 shape=1 seeds=20
+sokoban.exe --train 14 prune=0 shape=0 seeds=20
+sokoban.exe --train 14 prune=0 shape=1 seeds=20
+sokoban.exe --train 14 prune=1 shape=0 seeds=20
+sokoban.exe --train 14 prune=1 shape=1 seeds=20
+sokoban.exe --train 15 prune=0 shape=0 seeds=20
+sokoban.exe --train 15 prune=0 shape=1 seeds=20
+sokoban.exe --train 15 prune=1 shape=0 seeds=20
+sokoban.exe --train 15 prune=1 shape=1 seeds=20
+sokoban.exe --train 16 prune=0 shape=0 seeds=20
+sokoban.exe --train 16 prune=0 shape=1 seeds=20
+sokoban.exe --train 16 prune=1 shape=0 seeds=20
+sokoban.exe --train 16 prune=1 shape=1 seeds=20
+sokoban.exe --train 17 prune=0 shape=1 seeds=20
+sokoban.exe --train 17 prune=1 shape=0 seeds=20
+sokoban.exe --train 17 prune=1 shape=1 seeds=20
+sokoban.exe --train 104 prune=0 shape=0 seeds=20
+sokoban.exe --train 104 prune=0 shape=1 seeds=20
+sokoban.exe --train 104 prune=1 shape=0 seeds=20
+sokoban.exe --train 104 prune=1 shape=1 seeds=20
+sokoban.exe --train 3 prune=1 shape=1 train_episodes=20000 seeds=20
+sokoban.exe --train 6 prune=1 shape=1 train_episodes=20000 seeds=20
+sokoban.exe --train 17 prune=1 shape=1 train_episodes=20000 seeds=20
+sokoban.exe --train 1 max_steps=23 seeds=20

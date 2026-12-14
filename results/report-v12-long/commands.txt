@@ -1,0 +1,4 @@
+sokoban.exe --train 13 max_steps=240 prune=0 shape=0 seeds=20
+sokoban.exe --train 13 max_steps=240 prune=0 shape=1 seeds=20
+sokoban.exe --train 13 max_steps=240 prune=1 shape=0 seeds=20
+sokoban.exe --train 13 max_steps=240 prune=1 shape=1 seeds=20
